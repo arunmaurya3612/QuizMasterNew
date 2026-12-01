@@ -1,0 +1,282 @@
+@model ExaminationViewModel
+@{
+    var groups = (List<ClassGroup>)ViewBag.ClassGroups;
+    var subjects = (List<Subject>)ViewBag.Subjects;
+    var action = ViewBag.FormAction as string ?? "Create";
+    var label = ViewBag.SubmitLabel as string ?? "Create";
+    var selectionLocked = ViewBag.HasAttempts == true;
+}
+
+<form asp-action="@action" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label"></label>
+            <select asp-for="Status" class="form-select" asp-items="@Html.GetEnumSelectList<ExamStatus>()"></select>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="ClassGroupId" class="form-label"></label>
+            <select asp-for="ClassGroupId" id="classGroupSelect" class="form-select" asp-items="@(new SelectList(groups, "Id", "Name"))">
+                <option value="">Select class group</option>
+            </select>
+            <span asp-validation-for="ClassGroupId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ExamType" class="form-label"></label>
+            <select asp-for="ExamType" id="examTypeSelect" class="form-select">
+                <option value="SubjectWise" selected="@(Model.ExamType == ExamType.SubjectWise)">Subject-wise Quiz</option>
+                <option value="AllSubjects" selected="@(Model.ExamType == ExamType.AllSubjects)">All Subjects Quiz</option>
+            </select>
+        </div>
+        <div class="col-md-4" id="subjectWrapper">
+            <label asp-for="SubjectId" class="form-label"></label>
+            <select asp-for="SubjectId" id="subjectSelect" class="form-select" data-current="@Model.SubjectId">
+                <option value="">Select subject</option>
+                @foreach (var subject in subjects)
+                {
+                    <option value="@subject.Id" data-group="@subject.ClassGroupId">@subject.Name</option>
+                }
+            </select>
+            <span asp-validation-for="SubjectId" class="text-danger small"></span>
+            <small class="text-muted">Not required for All Subjects quiz.</small>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+    <h6 class="mb-3">Questions & Marks</h6>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Total Questions</label>
+            <div id="selectedQuestionCount" class="form-control-plaintext fw-semibold">@Model.TotalQuestions</div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Total Marks</label>
+            <div id="computedTotalMarks" class="form-control-plaintext fw-semibold">@Model.TotalMarks</div>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="MarksPerQuestion" class="form-label"></label>
+            <input asp-for="MarksPerQuestion" id="marksPerQuestion" class="form-control" />
+            <span asp-validation-for="MarksPerQuestion" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="NegativeMarks" class="form-label"></label>
+            <input asp-for="NegativeMarks" class="form-control" />
+            <span asp-validation-for="NegativeMarks" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="card mb-4 mt-3">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>Select Questions Manually</span>
+            <span class="small text-muted"><span id="selectedCountLabel">@Model.SelectedQuestionIds.Count</span> selected</span>
+        </div>
+        <div class="card-body">
+            @if (selectionLocked)
+            {
+                <div class="alert alert-warning small">
+                    This exam already has attempts, so its question selection is locked. Other details can still be edited.
+                </div>
+            }
+            else
+            {
+                <p class="text-muted small">Choose the exact questions for this exam. No questions are added automatically.</p>
+            }
+
+            <div class="row g-2 mb-3">
+                <div class="col-md-5">
+                    <input type="text" id="questionSearch" class="form-control form-control-sm" placeholder="Search question text..." />
+                </div>
+                <div class="col-md-3">
+                    <select id="filterGroup" class="form-select form-select-sm">
+                        <option value="">All class groups</option>
+                        @foreach (var group in groups)
+                        {
+                            <option value="@group.Id">@group.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select id="filterSubject" class="form-select form-select-sm">
+                        <option value="">All subjects</option>
+                        @foreach (var subject in subjects)
+                        {
+                            <option value="@subject.Id" data-group="@subject.ClassGroupId">@subject.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div id="questionList" class="list-group" style="max-height: 420px; overflow-y: auto;">
+                @if (Model.AvailableQuestions.Count == 0)
+                {
+                    <div class="text-muted small p-3">No active questions are available. Add questions from the Questions page first.</div>
+                }
+                @foreach (var question in Model.AvailableQuestions)
+                {
+                    <label class="list-group-item d-flex gap-2 question-row"
+                           data-group="@question.ClassGroupId"
+                           data-subject="@question.SubjectId"
+                           data-search="@(question.Title.ToLowerInvariant())">
+                        <input type="checkbox" name="SelectedQuestionIds" value="@question.Id"
+                               class="question-checkbox mt-1"
+                               checked="@(Model.SelectedQuestionIds.Contains(question.Id))"
+                               disabled="@selectionLocked" />
+                        <span>
+                            <span class="fw-semibold">@question.Title</span>
+                            <span class="d-block small text-muted">
+                                @question.ClassGroupName · @question.SubjectName · @question.DifficultyLevel
+                            </span>
+                        </span>
+                    </label>
+                }
+            </div>
+            <span asp-validation-for="SelectedQuestionIds" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+    <h6 class="mb-3">Schedule & Duration</h6>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Start Date & Time</label>
+            <input type="datetime-local" name="StartAt" class="form-control" value="@Model.StartAt.ToString("yyyy-MM-ddTHH:mm")" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">End Date & Time</label>
+            <input type="datetime-local" name="EndAt" class="form-control" value="@Model.EndAt.ToString("yyyy-MM-ddTHH:mm")" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="DurationMinutes" class="form-label"></label>
+            <input asp-for="DurationMinutes" class="form-control" />
+            <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="PassingPercentage" class="form-label"></label>
+            <input asp-for="PassingPercentage" class="form-control" />
+            <span asp-validation-for="PassingPercentage" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <hr class="my-4" />
+    <h6 class="mb-3">Options</h6>
+    <div class="row g-3">
+        <div class="col-md-3 form-check"><input asp-for="ShuffleQuestions" class="form-check-input" /><label asp-for="ShuffleQuestions" class="form-check-label"></label></div>
+        <div class="col-md-3 form-check"><input asp-for="ShuffleOptions" class="form-check-input" /><label asp-for="ShuffleOptions" class="form-check-label"></label></div>
+        <div class="col-md-3 form-check"><input asp-for="ShowAnswerReview" class="form-check-input" /><label asp-for="ShowAnswerReview" class="form-check-label"></label></div>
+        <div class="col-md-3 form-check"><input asp-for="IsPublished" class="form-check-input" /><label asp-for="IsPublished" class="form-check-label"></label></div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">@label</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+<script>
+    (function () {
+        var groupSelect = document.getElementById("classGroupSelect");
+        var typeSelect = document.getElementById("examTypeSelect");
+        var subjectSelect = document.getElementById("subjectSelect");
+        var subjectWrapper = document.getElementById("subjectWrapper");
+        var current = subjectSelect.getAttribute("data-current");
+
+        var questionSearch = document.getElementById("questionSearch");
+        var filterGroup = document.getElementById("filterGroup");
+        var filterSubject = document.getElementById("filterSubject");
+        var questionRows = Array.from(document.querySelectorAll("#questionList .question-row"));
+        var checkboxes = Array.from(document.querySelectorAll("#questionList .question-checkbox"));
+        var countDisplay = document.getElementById("selectedQuestionCount");
+        var marksDisplay = document.getElementById("computedTotalMarks");
+        var countLabel = document.getElementById("selectedCountLabel");
+        var marksInput = document.getElementById("marksPerQuestion");
+
+        var allSubjects = Array.from(subjectSelect.options).map(function (option) {
+            return { value: option.value, text: option.text, group: option.getAttribute("data-group") };
+        });
+        var allFilterSubjects = Array.from(filterSubject.options).map(function (option) {
+            return { value: option.value, text: option.text, group: option.getAttribute("data-group") };
+        });
+
+        function render() {
+            subjectWrapper.style.display = typeSelect.value === "AllSubjects" ? "none" : "";
+            subjectSelect.innerHTML = '<option value="">Select subject</option>';
+            var groupId = groupSelect.value;
+            allSubjects.forEach(function (subject) {
+                if (!subject.value || (groupId && subject.group !== groupId)) return;
+                var option = document.createElement("option");
+                option.value = subject.value;
+                option.text = subject.text;
+                if (current && subject.value === current) option.selected = true;
+                subjectSelect.appendChild(option);
+            });
+            filterGroup.value = groupId;
+            renderFilterSubjects();
+            applyFilters();
+        }
+
+        function renderFilterSubjects() {
+            var selected = filterSubject.value;
+            filterSubject.innerHTML = '<option value="">All subjects</option>';
+            var groupId = filterGroup.value;
+            allFilterSubjects.forEach(function (subject) {
+                if (!subject.value || (groupId && subject.group !== groupId)) return;
+                var option = document.createElement("option");
+                option.value = subject.value;
+                option.text = subject.text;
+                filterSubject.appendChild(option);
+            });
+            filterSubject.value = allFilterSubjects.some(function (subject) {
+                return subject.value === selected && (!groupId || subject.group === groupId);
+            }) ? selected : "";
+        }
+
+        function applyFilters() {
+            var term = (questionSearch.value || "").trim().toLowerCase();
+            var groupId = filterGroup.value;
+            var subjectId = filterSubject.value;
+            questionRows.forEach(function (row) {
+                var matchesGroup = !groupId || row.getAttribute("data-group") === groupId;
+                var matchesSubject = !subjectId || row.getAttribute("data-subject") === subjectId;
+                var matchesTerm = !term || (row.getAttribute("data-search") || "").indexOf(term) >= 0;
+                row.style.display = matchesGroup && matchesSubject && matchesTerm ? "" : "none";
+            });
+        }
+
+        function updateSummary() {
+            var count = checkboxes.filter(function (box) { return box.checked; }).length;
+            var marks = parseInt(marksInput.value || "0", 10);
+            if (isNaN(marks) || marks < 0) marks = 0;
+            countDisplay.textContent = count;
+            countLabel.textContent = count;
+            marksDisplay.textContent = count * marks;
+        }
+
+        render();
+        updateSummary();
+
+        groupSelect.addEventListener("change", render);
+        typeSelect.addEventListener("change", render);
+        subjectSelect.addEventListener("change", function () {
+            if (typeSelect.value === "SubjectWise" && subjectSelect.value) {
+                filterSubject.value = subjectSelect.value;
+                applyFilters();
+            }
+        });
+        filterGroup.addEventListener("change", function () {
+            renderFilterSubjects();
+            applyFilters();
+        });
+        filterSubject.addEventListener("change", applyFilters);
+        questionSearch.addEventListener("input", applyFilters);
+        marksInput.addEventListener("input", updateSummary);
+        checkboxes.forEach(function (box) { box.addEventListener("change", updateSummary); });
+    })();
+</script>

@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="card p-5 text-center">
+    <i class="bi bi-lock fs-1 text-danger"></i>
+    <h2 class="h4 mt-3">You do not have access to this page</h2>
+    <p class="text-muted">Your account role is not permitted to view this section.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back to home</a>
+</div>

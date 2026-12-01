@@ -1,0 +1,122 @@
+@model QuestionViewModel
+@{
+    ViewData["Title"] = "New Question";
+    var groups = (List<ClassGroup>)ViewBag.ClassGroups;
+    var subjects = (List<Subject>)ViewBag.Subjects;
+}
+
+<h1 class="h3 page-title mb-4">New Question</h1>
+
+<div class="card p-4">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-12">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" placeholder="Enter the question" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ClassGroupId" class="form-label"></label>
+                <select asp-for="ClassGroupId" id="classGroupSelect" class="form-select" asp-items="@(new SelectList(groups, "Id", "Name"))">
+                    <option value="">Select class group</option>
+                </select>
+                <span asp-validation-for="ClassGroupId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="SubjectId" class="form-label"></label>
+                <select asp-for="SubjectId" id="subjectSelect" class="form-select">
+                    <option value="">Select subject</option>
+                    @foreach (var subject in subjects)
+                    {
+                        <option value="@subject.Id" data-group="@subject.ClassGroupId">@subject.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="SubjectId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DifficultyLevel" class="form-label"></label>
+                <select asp-for="DifficultyLevel" class="form-select" asp-items="@Html.GetEnumSelectList<DifficultyLevel>()"></select>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <h6 class="mb-3">Answer Options</h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="OptionA" class="form-label"></label>
+                <input asp-for="OptionA" class="form-control" />
+                <span asp-validation-for="OptionA" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="OptionB" class="form-label"></label>
+                <input asp-for="OptionB" class="form-control" />
+                <span asp-validation-for="OptionB" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="OptionC" class="form-label"></label>
+                <input asp-for="OptionC" class="form-control" />
+                <span asp-validation-for="OptionC" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="OptionD" class="form-label"></label>
+                <input asp-for="OptionD" class="form-control" />
+                <span asp-validation-for="OptionD" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="row g-3 mt-1">
+            <div class="col-md-3">
+                <label asp-for="CorrectOption" class="form-label"></label>
+                <select asp-for="CorrectOption" class="form-select">
+                    <option value="1">A — Option A</option>
+                    <option value="2">B — Option B</option>
+                    <option value="3">C — Option C</option>
+                    <option value="4">D — Option D</option>
+                </select>
+                <span asp-validation-for="CorrectOption" class="text-danger small"></span>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select" asp-items="@Html.GetEnumSelectList<QuestionStatus>()"></select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Explanation" class="form-label"></label>
+                <input asp-for="Explanation" class="form-control" />
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create Question</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var groupSelect = document.getElementById("classGroupSelect");
+            var subjectSelect = document.getElementById("subjectSelect");
+            var allOptions = Array.from(subjectSelect.options).map(function (option) {
+                return { value: option.value, text: option.text, group: option.getAttribute("data-group") };
+            });
+
+            function render() {
+                subjectSelect.innerHTML = '<option value="">Select subject</option>';
+                var groupId = groupSelect.value;
+                allOptions.forEach(function (option) {
+                    if (!option.value || (groupId && option.group !== groupId)) return;
+                    var node = document.createElement("option");
+                    node.value = option.value;
+                    node.text = option.text;
+                    subjectSelect.appendChild(node);
+                });
+            }
+
+            render();
+            groupSelect.addEventListener("change", render);
+        })();
+    </script>
+}

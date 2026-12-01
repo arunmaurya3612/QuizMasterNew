@@ -1,0 +1,115 @@
+@model StudentVideoPlaylistViewModel
+@{
+    ViewData["Title"] = "Video Playlist";
+    var selected = Model.SelectedVideo;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 page-title mb-1">Video Playlist</h1>
+        <p class="text-muted mb-0">Learning videos selected by your admin for your class and subjects.</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="classGroupFilter" class="form-label small mb-1">Class group</label>
+                <select name="classGroupId" id="classGroupFilter" class="form-select form-select-sm">
+                    <option value="0" selected="@(!Model.ClassGroupId.HasValue)">All classes</option>
+                    @foreach (var group in Model.ClassGroups)
+                    {
+                        <option value="@group.Id" selected="@(Model.ClassGroupId == group.Id)">@group.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="subjectFilter" class="form-label small mb-1">Subject</label>
+                <select name="subjectId" id="subjectFilter" class="form-select form-select-sm">
+                    <option value="0" selected="@(!Model.SubjectId.HasValue)">All subjects</option>
+                    @foreach (var subject in Model.Subjects)
+                    {
+                        <option value="@subject.Id"
+                                data-class-group-id="@subject.ClassGroupId"
+                                selected="@(Model.SubjectId == subject.Id)">
+                            @subject.Name (@subject.ClassGroup?.Name)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-funnel me-1"></i>Apply</button>
+                <a asp-action="Playlist" class="btn btn-sm btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (selected is null)
+{
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-camera-video d-block fs-1 text-muted mb-3"></i>
+            <h2 class="h5">No videos available</h2>
+            <p class="text-muted mb-3">No active playlist videos match this filter. Try another class group or subject.</p>
+            <a asp-action="Playlist" class="btn btn-outline-primary">Show all videos</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card video-player-card">
+                <div class="card-body">
+                    <div class="ratio ratio-16x9">
+                        <iframe src="@selected.EmbedUrl"
+                                title="@selected.Title"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen></iframe>
+                    </div>
+                    <h2 class="h5 mt-3 mb-1">@selected.Title</h2>
+                    <div class="small text-muted mb-2">
+                        <span class="badge badge-soft-primary me-1">@selected.ClassGroupName</span>
+                        <span class="badge badge-soft-secondary">@selected.SubjectName</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(selected.Description))
+                    {
+                        <p class="mb-3">@selected.Description</p>
+                    }
+                    <a href="@selected.WatchUrl" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-youtube me-1"></i>Watch on YouTube
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-list-ol me-2"></i>Playlist</span>
+                    <span class="badge badge-soft-primary">@Model.Videos.Count</span>
+                </div>
+                <div class="list-group list-group-flush playlist-scroll">
+                    @foreach (var video in Model.Videos)
+                    {
+                        <a asp-action="Playlist"
+                           asp-route-id="@video.Id"
+                           asp-route-classGroupId="@(Model.ClassGroupId ?? 0)"
+                           asp-route-subjectId="@(Model.SubjectId ?? 0)"
+                           class="list-group-item list-group-item-action @(video.Id == selected.Id ? "active" : "")">
+                            <div class="d-flex gap-2 align-items-center">
+                                <img src="@video.ThumbnailUrl" alt="" class="video-thumb-sm" loading="lazy" />
+                                <div class="min-w-0">
+                                    <div class="small fw-semibold text-truncate">@video.Title</div>
+                                    <div class="small text-muted text-truncate">@video.ClassGroupName · @video.SubjectName</div>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

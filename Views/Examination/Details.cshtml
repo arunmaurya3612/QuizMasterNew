@@ -1,0 +1,83 @@
+@model Examination
+@{
+    ViewData["Title"] = "Exam Details";
+    var attemptCount = (int)ViewBag.AttemptCount;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 page-title mb-1">@Model.Name</h1>
+        <p class="text-muted mb-0">@Model.ClassGroup?.Name · @(Model.SubjectId is null ? "All Subjects" : Model.Subject?.Name)</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="mb-3">Configuration</h6>
+            <dl class="row mb-0 small">
+                <dt class="col-6">Status</dt><dd class="col-6">@Model.Status</dd>
+                <dt class="col-6">Published</dt><dd class="col-6">@(Model.IsPublished ? "Yes" : "No")</dd>
+                <dt class="col-6">Questions</dt><dd class="col-6">@Model.TotalQuestions</dd>
+                <dt class="col-6">Total Marks</dt><dd class="col-6">@Model.TotalMarks</dd>
+                <dt class="col-6">Marks / Question</dt><dd class="col-6">@Model.MarksPerQuestion</dd>
+                <dt class="col-6">Negative Marks</dt><dd class="col-6">@Model.NegativeMarks</dd>
+                <dt class="col-6">Duration</dt><dd class="col-6">@Model.DurationMinutes min</dd>
+                <dt class="col-6">Passing</dt><dd class="col-6">@Model.PassingPercentage%</dd>
+                <dt class="col-6">Start</dt><dd class="col-6">@Model.StartAt.ToString("dd MMM yyyy, HH:mm")</dd>
+                <dt class="col-6">End</dt><dd class="col-6">@Model.EndAt.ToString("dd MMM yyyy, HH:mm")</dd>
+                <dt class="col-6">Attempts</dt><dd class="col-6">@attemptCount</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Questions (@Model.ExamQuestions.Count)</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>#</th><th>Question</th><th>Subject</th><th>Marks</th></tr></thead>
+                    <tbody>
+                        @foreach (var link in Model.ExamQuestions.OrderBy(item => item.DisplayOrder))
+                        {
+                            <tr>
+                                <td>@link.DisplayOrder</td>
+                                <td>@link.Question?.Title</td>
+                                <td>@link.Question?.Subject?.Name</td>
+                                <td>@link.Marks</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Competition Schedules</span>
+                <a asp-action="CreateSchedule" class="btn btn-sm btn-outline-primary">Add Schedule</a>
+            </div>
+            <div class="card-body">
+                @if (Model.CompetitionSchedules.Count == 0)
+                {
+                    <p class="text-muted small mb-0">No schedules linked to this exam.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-0 small">
+                        @foreach (var schedule in Model.CompetitionSchedules)
+                        {
+                            <li class="border-bottom py-2">
+                                <strong>@schedule.Title</strong><br />
+                                @schedule.StartAt.ToString("dd MMM, HH:mm") — @schedule.EndAt.ToString("dd MMM, HH:mm")
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

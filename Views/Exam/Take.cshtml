@@ -1,0 +1,228 @@
+@model TakeExamViewModel
+@{
+    ViewData["Title"] = "Take Exam";
+    var remainingSeconds = (int)ViewBag.RemainingSeconds;
+    var letters = new[] { "A", "B", "C", "D" };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 page-title mb-1">@Model.ExamName</h1>
+        <p class="text-muted mb-0">Answers are saved automatically. Do not refresh or close this page.</p>
+    </div>
+    <div class="text-end">
+        <div class="small text-muted">Time remaining</div>
+        <div class="timer fs-3 text-primary" id="timer">--:--</div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <form id="examForm" asp-action="Submit" method="post">
+            <input type="hidden" name="attemptId" value="@Model.AttemptId" />
+
+            @for (var index = 0; index < Model.Questions.Count; index++)
+            {
+                var question = Model.Questions[index];
+                <div class="card p-4 question-card" data-index="@index" data-question-id="@question.QuestionId" data-marked="@question.MarkedForReview.ToString().ToLowerInvariant()" style="@(index == 0 ? "" : "display:none;")">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge badge-soft-primary">Question @question.Number of @Model.Questions.Count</span>
+                        <span class="badge badge-soft-secondary">@question.Marks mark@(question.Marks == 1 ? "" : "s")</span>
+                    </div>
+                    <h5 class="mb-4">@question.Title</h5>
+
+                    <div class="d-grid gap-2">
+                        @foreach (var option in question.Options)
+                        {
+                            <label class="option-label @(question.SelectedOptionId == option.OptionId ? "selected" : "")">
+                                <input type="radio" class="answer-option mt-1"
+                                       name="option_@question.QuestionId"
+                                       value="@option.OptionId"
+                                       @(question.SelectedOptionId == option.OptionId ? "checked" : "") />
+                                <span><strong>@letters[option.Order - 1]</strong>. @option.Text</span>
+                            </label>
+                        }
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="button" class="btn btn-sm btn-outline-warning mark-btn">
+                            <i class="bi bi-bookmark"></i> @(question.MarkedForReview ? "Marked for review" : "Mark for review")
+                        </button>
+                        <span class="save-status text-muted small ms-2"></span>
+                    </div>
+                </div>
+            }
+
+            <div class="d-flex justify-content-between align-items-center mt-3 no-print">
+                <button type="button" id="prevBtn" class="btn btn-outline-secondary" disabled>← Previous</button>
+                <button type="button" id="submitBtn" class="btn btn-success px-4">Submit Exam</button>
+                <button type="button" id="nextBtn" class="btn btn-primary">Next →</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-3 sticky-top" style="top: 80px;">
+            <h6 class="mb-3">Question Navigation</h6>
+            <div class="exam-question-nav">
+                @for (var index = 0; index < Model.Questions.Count; index++)
+                {
+                    var question = Model.Questions[index];
+                    <button type="button" class="exam-number @(question.SelectedOptionId.HasValue ? "answered" : "") @(question.MarkedForReview ? "review" : "") @(index == 0 ? "current" : "")"
+                            data-index="@index">@question.Number</button>
+                }
+            </div>
+            <div class="mt-4 small text-muted">
+                <div><span class="badge badge-soft-success">Green</span> Answered</div>
+                <div class="mt-1"><span class="badge badge-soft-warning">Yellow</span> Marked for review</div>
+            </div>
+            <div class="mt-4 alert alert-light small mb-0">
+                <i class="bi bi-info-circle me-1"></i>
+                The timer starts when you begin the attempt. When it expires, your answers are submitted automatically.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var cards = Array.from(document.querySelectorAll(".question-card"));
+            var navButtons = Array.from(document.querySelectorAll(".exam-number"));
+            var prevBtn = document.getElementById("prevBtn");
+            var nextBtn = document.getElementById("nextBtn");
+            var submitBtn = document.getElementById("submitBtn");
+            var form = document.getElementById("examForm");
+            var tokenInput = form.querySelector("input[name='__RequestVerificationToken']");
+            var attemptId = @Model.AttemptId;
+            var current = 0;
+            var seconds = @remainingSeconds;
+            var submitted = false;
+
+            function showQuestion(index) {
+                if (index < 0 || index >= cards.length) return;
+                current = index;
+                cards.forEach(function (card, i) {
+                    card.style.display = i === index ? "" : "none";
+                });
+                navButtons.forEach(function (button, i) {
+                    button.classList.toggle("current", i === index);
+                });
+                prevBtn.disabled = index === 0;
+                nextBtn.disabled = index === cards.length - 1;
+            }
+
+            function selectedOptionId(card) {
+                var checked = card.querySelector("input.answer-option:checked");
+                return checked ? parseInt(checked.value, 10) : null;
+            }
+
+            function saveAnswer(card) {
+                if (submitted) return Promise.resolve();
+                var status = card.querySelector(".save-status");
+                status.textContent = "Saving…";
+
+                return fetch("/Exam/SaveAnswer", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "RequestVerificationToken": tokenInput ? tokenInput.value : ""
+                    },
+                    body: JSON.stringify({
+                        attemptId: attemptId,
+                        questionId: parseInt(card.getAttribute("data-question-id"), 10),
+                        optionId: selectedOptionId(card),
+                        markedForReview: card.getAttribute("data-marked") === "true"
+                    })
+                })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    status.textContent = data.success ? "Saved" : "Not saved";
+                    if (typeof data.remainingSeconds === "number") {
+                        seconds = Math.min(seconds, data.remainingSeconds);
+                    }
+                    setTimeout(function () { status.textContent = ""; }, 1500);
+                })
+                .catch(function () { status.textContent = "Save failed"; });
+            }
+
+            cards.forEach(function (card, index) {
+                card.querySelectorAll("input.answer-option").forEach(function (input) {
+                    input.addEventListener("change", function () {
+                        card.querySelectorAll(".option-label").forEach(function (label) {
+                            label.classList.remove("selected");
+                        });
+                        input.closest(".option-label").classList.add("selected");
+                        navButtons[index].classList.add("answered");
+                        saveAnswer(card);
+                    });
+                });
+
+                var markBtn = card.querySelector(".mark-btn");
+                markBtn.addEventListener("click", function () {
+                    var marked = card.getAttribute("data-marked") !== "true";
+                    card.setAttribute("data-marked", marked ? "true" : "false");
+                    markBtn.innerHTML = marked
+                        ? '<i class="bi bi-bookmark-fill"></i> Marked for review'
+                        : '<i class="bi bi-bookmark"></i> Mark for review';
+                    navButtons[index].classList.toggle("review", marked);
+                    saveAnswer(card);
+                });
+            });
+
+            navButtons.forEach(function (button, index) {
+                button.addEventListener("click", function () { showQuestion(index); });
+            });
+
+            prevBtn.addEventListener("click", function () { showQuestion(current - 1); });
+            nextBtn.addEventListener("click", function () { showQuestion(current + 1); });
+
+            function renderTimer() {
+                var minutes = Math.floor(seconds / 60);
+                var remainder = seconds % 60;
+                document.getElementById("timer").textContent =
+                    String(minutes).padStart(2, "0") + ":" + String(remainder).padStart(2, "0");
+            }
+
+            renderTimer();
+            var interval = setInterval(function () {
+                if (submitted) return;
+                seconds--;
+                if (seconds <= 0) {
+                    clearInterval(interval);
+                    seconds = 0;
+                    renderTimer();
+                    form.submit();
+                    return;
+                }
+                renderTimer();
+            }, 1000);
+
+            submitBtn.addEventListener("click", function () {
+                if (typeof Swal === "undefined") {
+                    if (confirm("Submit this exam now?")) {
+                        submitted = true;
+                        form.submit();
+                    }
+                    return;
+                }
+
+                Swal.fire({
+                    title: "Submit exam?",
+                    text: "You will not be able to change answers after submission.",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, submit",
+                    confirmButtonColor: "#4f46e5"
+                }).then(function (result) {
+                    if (result.isConfirmed) {
+                        submitted = true;
+                        form.submit();
+                    }
+                });
+            });
+
+            showQuestion(0);
+        })();
+    </script>
+}

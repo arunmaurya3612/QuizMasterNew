@@ -1,0 +1,62 @@
+@model PagedList<SubjectViewModel>
+@{
+    ViewData["Title"] = "Subjects";
+    var groups = (List<ClassGroup>)ViewBag.ClassGroups;
+    var search = ViewBag.Search as string;
+    var classGroupId = (int?)ViewBag.ClassGroupId;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div><h1 class="h3 page-title mb-1">Subjects</h1><p class="text-muted mb-0">Subjects are managed independently for each class group.</p></div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Subject</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-auto"><input type="text" name="search" value="@search" class="form-control form-control-sm" placeholder="Search subject" /></div>
+            <div class="col-auto">
+                <select name="classGroupId" class="form-select form-select-sm">
+                    <option value="">All class groups</option>
+                    @foreach (var group in groups)
+                    {
+                        <option value="@group.Id" selected="@(classGroupId == group.Id)">@group.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto"><button class="btn btn-sm btn-primary">Apply</button></div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Subject</th><th>Code</th><th>Class Group</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">No subjects found.</td></tr>
+                }
+                else
+                {
+                    @foreach (var subject in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@subject.Name</td>
+                            <td><code>@subject.Code</code></td>
+                            <td>@(groups.FirstOrDefault(group => group.Id == subject.ClassGroupId)?.Name ?? "-")</td>
+                            <td><span class="badge badge-soft-@(subject.IsActive ? "success" : "secondary")">@(subject.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@subject.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form asp-action="Delete" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@subject.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete this subject?">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model" />

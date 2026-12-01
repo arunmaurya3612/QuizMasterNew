@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Import Questions";
+}
+
+<h1 class="h3 page-title mb-4">Import Questions from Excel</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <form asp-action="Import" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <div class="mb-3">
+                    <label class="form-label">Excel File (.xlsx / .xlsm)</label>
+                    <input type="file" name="file" class="form-control" accept=".xlsx,.xlsm" />
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i>Import</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h6 class="mb-3">Required columns</h6>
+            <p class="small text-muted mb-2">
+                Class Group, Subject, Question, Option A, Option B, Option C, Option D, Correct Option.
+                Optional: Difficulty, Explanation.
+            </p>
+            <p class="small text-muted">
+                Correct Option accepts <strong>A/B/C/D</strong> or <strong>1–4</strong>.
+                Class Group and Subject must already exist.
+            </p>
+            <a asp-action="DownloadTemplate" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-download me-1"></i>Download Template
+            </a>
+        </div>
+    </div>
+</div>

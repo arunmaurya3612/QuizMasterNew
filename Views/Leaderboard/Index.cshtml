@@ -1,0 +1,131 @@
+@model LeaderboardViewModel
+@{
+    ViewData["Title"] = "Leaderboard";
+    var exams = (List<Examination>)ViewBag.Examinations;
+    var groups = (List<ClassGroup>)ViewBag.ClassGroups;
+    var subjects = (List<Subject>)ViewBag.Subjects;
+    var examId = (int?)ViewBag.ExamId;
+    var classGroupId = (int?)ViewBag.ClassGroupId;
+    var subjectId = (int?)ViewBag.SubjectId;
+    var isAdmin = ViewBag.IsAdmin is bool flag && flag;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 page-title mb-1">@(isAdmin ? "Leaderboard" : "My Leaderboard")</h1>
+        <p class="text-muted mb-0">
+            @Model.ExamName — @(isAdmin
+                ? "all students, ranked by marks then time taken."
+                : "your published results and ranks only.")
+        </p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end" id="filterForm">
+            <div class="col-md-4">
+                <label class="form-label">Examination</label>
+                <select name="examId" id="examSelect" class="form-select form-select-sm">
+                    <option value="">Overall ranking</option>
+                    @foreach (var exam in exams)
+                    {
+                        <option value="@exam.Id" selected="@(examId == exam.Id)">@exam.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Class Group</label>
+                <select name="classGroupId" id="groupSelect" class="form-select form-select-sm">
+                    <option value="">All class groups</option>
+                    @foreach (var group in groups)
+                    {
+                        <option value="@group.Id" selected="@(classGroupId == group.Id)">@group.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Subject</label>
+                <select name="subjectId" id="subjectSelect" class="form-select form-select-sm">
+                    <option value="">All subjects</option>
+                    @foreach (var subject in subjects)
+                    {
+                        <option value="@subject.Id" data-group="@subject.ClassGroupId" selected="@(subjectId == subject.Id)">@subject.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary">Apply</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>Marks</th><th>%</th><th>Time</th></tr></thead>
+            <tbody>
+                @if (Model.Entries.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">No published results yet.</td></tr>
+                }
+                else
+                {
+                    @foreach (var entry in Model.Entries)
+                    {
+                        var time = TimeSpan.FromSeconds(entry.TimeTakenSeconds);
+                        <tr class="@(entry.IsCurrentUser ? "table-primary" : "")">
+                            <td>
+                                @if (entry.RankNo <= 3)
+                                {
+                                    <span class="badge badge-soft-warning fs-6">#@entry.RankNo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-soft-secondary">#@entry.RankNo</span>
+                                }
+                            </td>
+                            <td class="fw-semibold">
+                                @entry.StudentName
+                                @if (entry.IsCurrentUser)
+                                {
+                                    <span class="badge badge-soft-primary ms-1">You</span>
+                                }
+                            </td>
+                            <td>@entry.ClassGroupName</td>
+                            <td>@entry.ObtainedMarks</td>
+                            <td>@entry.Percentage.ToString("0.00")</td>
+                            <td>@((int)time.TotalMinutes):@time.Seconds.ToString("00")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var examSelect = document.getElementById("examSelect");
+            var groupSelect = document.getElementById("groupSelect");
+            var subjectSelect = document.getElementById("subjectSelect");
+
+            function applyState() {
+                var examSelected = !!examSelect.value;
+                groupSelect.disabled = examSelected;
+                subjectSelect.disabled = examSelected;
+                if (examSelected) return;
+
+                var groupId = groupSelect.value;
+                Array.from(subjectSelect.options).forEach(function (option) {
+                    if (!option.value) return;
+                    option.hidden = groupId && option.getAttribute("data-group") !== groupId;
+                });
+            }
+
+            applyState();
+            examSelect.addEventListener("change", applyState);
+            groupSelect.addEventListener("change", applyState);
+        })();
+    </script>
+}

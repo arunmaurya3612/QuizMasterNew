@@ -1,0 +1,77 @@
+@model PagedList<ExaminationListItem>
+@{
+    ViewData["Title"] = "Examinations";
+    var groups = (List<ClassGroup>)ViewBag.ClassGroups;
+    var subjects = (List<Subject>)ViewBag.Subjects;
+    var search = ViewBag.Search as string;
+    var classGroupId = (int?)ViewBag.ClassGroupId;
+    var status = (ExamStatus?)ViewBag.Status;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div><h1 class="h3 page-title mb-1">Examinations</h1><p class="text-muted mb-0">Configure exams, questions, timings and marking rules.</p></div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Examination</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label">Search</label><input type="text" name="search" value="@search" class="form-control form-control-sm" placeholder="Exam name" /></div>
+            <div class="col-md-3"><label class="form-label">Class Group</label><select name="classGroupId" class="form-select form-select-sm"><option value="">All</option>@foreach (var group in groups){<option value="@group.Id" selected="@(classGroupId == group.Id)">@group.Name</option>}</select></div>
+            <div class="col-md-3"><label class="form-label">Status</label><select name="status" class="form-select form-select-sm" asp-items="@(new SelectList(Enum.GetValues(typeof(ExamStatus)), status))"><option value="">All</option></select></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary">Apply</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Exam</th><th>Class / Subject</th><th>Questions</th><th>Duration</th><th>Window</th><th>Status</th><th>Attempts</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">No examinations found.</td></tr>
+                }
+                else
+                {
+                    @foreach (var exam in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                @exam.Name
+                                @if (!exam.IsPublished)
+                                {
+                                    <span class="badge badge-soft-secondary ms-1">Draft</span>
+                                }
+                            </td>
+                            <td><small>@exam.ClassGroupName<br />@exam.SubjectName</small></td>
+                            <td>@exam.TotalQuestions · @exam.TotalMarks marks</td>
+                            <td>@exam.DurationMinutes min</td>
+                            <td><small>@exam.StartAt.ToString("dd MMM, HH:mm")<br />@exam.EndAt.ToString("dd MMM, HH:mm")</small></td>
+                            <td>
+                                <span class="badge badge-soft-@(exam.Status == ExamStatus.Live ? "success" : exam.Status == ExamStatus.Scheduled ? "warning" : "secondary")">@exam.Status</span>
+                                @if (exam.IsLive) { <span class="badge badge-soft-primary">Live</span> }
+                            </td>
+                            <td>@exam.AttemptCount</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@exam.Id" class="btn btn-sm btn-outline-info">Details</a>
+                                <a asp-action="Edit" asp-route-id="@exam.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form asp-action="TogglePublish" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@exam.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">@(exam.IsPublished ? "Unpublish" : "Publish")</button>
+                                </form>
+                                <form asp-action="Delete" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@exam.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete this exam?">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model" />

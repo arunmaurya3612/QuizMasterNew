@@ -1,0 +1,105 @@
+@model List<VideoListItem>
+@{
+    ViewData["Title"] = "Video Playlist";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 page-title mb-1">Video Playlist</h1>
+        <p class="text-muted mb-0">Add YouTube learning videos for students and control their order and visibility.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-youtube me-1"></i>Add Video</a>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span><i class="bi bi-list-ol me-2"></i>@Model.Count video@(Model.Count == 1 ? "" : "s") in the playlist</span>
+        <span class="text-muted small">Students see only active videos in this order.</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">#</th>
+                    <th>Video</th>
+                    <th>Audience</th>
+                    <th style="width: 110px;">Status</th>
+                    <th class="text-end" style="width: 260px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="bi bi-youtube d-block fs-1 mb-2"></i>
+                            No videos yet. <a asp-action="Create">Add the first video</a>.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @for (var i = 0; i < Model.Count; i++)
+                    {
+                        var video = Model[i];
+                        <tr>
+                            <td class="text-muted fw-semibold">@(i + 1)</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="@video.ThumbnailUrl" alt="" class="video-thumb" loading="lazy" />
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold">@video.Title</div>
+                                        <div class="small text-muted text-truncate" style="max-width: 420px;">
+                                            @(string.IsNullOrWhiteSpace(video.Description) ? "No description" : video.Description)
+                                        </div>
+                                        <a href="@video.WatchUrl" target="_blank" rel="noopener" class="small">Open on YouTube <i class="bi bi-box-arrow-up-right"></i></a>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small">@video.ClassGroupName</div>
+                                <div class="small text-muted">@video.SubjectName</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-soft-@(video.IsActive ? "success" : "secondary")">
+                                    @(video.IsActive ? "Visible" : "Hidden")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1 justify-content-end">
+                                    <form asp-action="Move" method="post">
+                                        <input type="hidden" name="id" value="@video.Id" />
+                                        <input type="hidden" name="direction" value="-1" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Move up" aria-label="Move up" disabled="@(i == 0)">
+                                            <i class="bi bi-arrow-up"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-action="Move" method="post">
+                                        <input type="hidden" name="id" value="@video.Id" />
+                                        <input type="hidden" name="direction" value="1" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Move down" aria-label="Move down" disabled="@(i == Model.Count - 1)">
+                                            <i class="bi bi-arrow-down"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-action="ToggleActive" method="post">
+                                        <input type="hidden" name="id" value="@video.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-@(video.IsActive ? "warning" : "success")">
+                                            @(video.IsActive ? "Hide" : "Show")
+                                        </button>
+                                    </form>
+                                    <a asp-action="Edit" asp-route-id="@video.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <form asp-action="Delete" method="post">
+                                        <input type="hidden" name="id" value="@video.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Remove this video from the playlist?">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,48 @@
+@model CreateStudentViewModel
+@{
+    ViewData["Title"] = "Add Student";
+    var groups = (List<ClassGroup>)ViewBag.ClassGroups;
+}
+
+<h1 class="h3 page-title mb-4">Add Student</h1>
+
+<div class="card p-4" style="max-width: 800px;">
+    <form asp-action="CreateStudent" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ClassGroupId" class="form-label"></label>
+                <select asp-for="ClassGroupId" class="form-select" asp-items="@(new SelectList(groups, "Id", "Name"))">
+                    <option value="">Select class group</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="RollNumber" class="form-label"></label>
+                <input asp-for="RollNumber" class="form-control" />
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create Student</button>
+            <a asp-action="Students" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

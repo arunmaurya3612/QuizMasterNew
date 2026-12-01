@@ -1,0 +1,170 @@
+@model StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Student Dashboard";
+    var groups = (List<ClassGroup>)ViewBag.ClassGroups;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 page-title mb-1">Welcome back, @Model.FullName</h1>
+        <p class="text-muted mb-0">Your exams, results and competition ranking in one place.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Exam" asp-action="Available" class="btn btn-outline-primary">Browse Exams</a>
+        <a asp-controller="Video" asp-action="Playlist" class="btn btn-outline-primary"><i class="bi bi-youtube me-1"></i>Video Playlist</a>
+        <a asp-action="Profile" class="btn btn-outline-secondary">My Profile</a>
+    </div>
+</div>
+@* 
+<div class="card mb-4">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <form asp-action="SetClassGroup" method="post" class="row g-2 align-items-end flex-grow-1">
+            <div class="col-md-5">
+                <label class="form-label" for="classGroupId">Your Class Group</label>
+                <select name="classGroupId" id="classGroupId" class="form-select form-select-sm"
+                        asp-items="@(new SelectList(groups, "Id", "Name", Model.ClassGroupId))">
+                    <option value="">Select your class</option>
+                </select>
+                <div class="form-text">This determines which examinations you can see.</div>
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-sm btn-primary">Update Class</button></div>
+        </form>
+        <div class="text-muted small"><i class="bi bi-mortarboard me-1"></i>Class: <strong>@Model.ClassGroupName</strong></div>
+    </div>
+</div> *@
+
+@if (!Model.ClassGroupId.HasValue)
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Please select your class group above to see the examinations available to you.
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-clipboard2-check"></i></div><div><div class="stat-value">@Model.TotalExamsAttempted</div><div class="stat-label">Exams Attempted</div></div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-graph-up"></i></div><div><div class="stat-value">@Model.AveragePercentage.ToString("0.00")%</div><div class="stat-label">Average Score</div></div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-trophy"></i></div><div><div class="stat-value">@Model.BestScore</div><div class="stat-label">Best Marks</div></div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div><div class="stat-value">@Model.Leaderboard.Count</div><div class="stat-label">Ranked Students</div></div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Available Examinations</span>
+                <a asp-controller="Exam" asp-action="Available" class="small">View all</a>
+            </div>
+            <div class="card-body">
+                @if (Model.AvailableExams.Count == 0)
+                {
+                    <p class="text-muted small mb-0">No examinations are currently available for your class.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var exam in Model.AvailableExams.Take(4))
+                        {
+                            <div class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-semibold">@exam.ExamName</div>
+                                    <div class="small text-muted">
+                                        @exam.SubjectName · @exam.TotalQuestions questions · @exam.DurationMinutes minutes
+                                    </div>
+                                    <div class="small @(exam.CanStart ? "text-success" : "text-muted")">@exam.StatusMessage</div>
+                                </div>
+                                @if (exam.CanStart)
+                                {
+                                    <form asp-controller="Exam" asp-action="Start" method="post">
+                                        <input type="hidden" name="id" value="@exam.ExamId" />
+                                        <button type="submit" class="btn btn-sm btn-primary">Start</button>
+                                    </form>
+                                }
+                                else if (exam.ResultId.HasValue)
+                                {
+                                    <a asp-controller="Result" asp-action="Details" asp-route-id="@exam.ResultId" class="btn btn-sm btn-outline-primary">Result</a>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-secondary" disabled>@exam.StatusMessage</button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Results</span>
+                <a asp-controller="Result" asp-action="History" class="small">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Exam</th><th>Date</th><th>Marks</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @if (Model.RecentResults.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">No attempts yet. Start an exam!</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var result in Model.RecentResults.Take(5))
+                            {
+                                <tr>
+                                    <td>@result.ExamName</td>
+                                    <td>@result.ExaminedAt.ToString("dd MMM, HH:mm")</td>
+                                    <td>@result.ObtainedMarks / @result.TotalMarks</td>
+                                    <td><span class="badge badge-soft-@(result.Status == ResultStatus.Pass ? "success" : "danger")">@result.Status</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>My Leaderboard</span>
+                <a asp-controller="Leaderboard" asp-action="Index" class="small">View all</a>
+            </div>
+            <div class="card-body">
+                @if (Model.Leaderboard.Count == 0)
+                {
+                    <p class="text-muted small mb-0">No published results yet.</p>
+                }
+                else
+                {
+                    <ol class="list-unstyled mb-0">
+                        @foreach (var entry in Model.Leaderboard.Take(8))
+                        {
+                            <li class="d-flex justify-content-between border-bottom py-2 small @(entry.IsCurrentUser ? "fw-bold text-primary" : "")">
+                                <span>
+                                    <span class="badge badge-soft-@(entry.RankNo <= 3 ? "warning" : "secondary") me-2">#@entry.RankNo</span>
+                                    @entry.StudentName
+                                    @if (entry.IsCurrentUser)
+                                    {
+                                        <span class="badge badge-soft-primary ms-1">You</span>
+                                    }
+                                </span>
+                                <strong>@entry.ObtainedMarks</strong>
+                            </li>
+                        }
+                    </ol>
+                }
+            </div>
+        </div>
+    </div>
+</div>

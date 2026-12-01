@@ -1,0 +1,15 @@
+@model ExaminationViewModel
+@{
+    ViewData["Title"] = "New Examination";
+    ViewBag.FormAction = "Create";
+    ViewBag.SubmitLabel = "Create Examination";
+}
+
+<h1 class="h3 page-title mb-4">New Examination</h1>
+<div class="card p-4">
+    <partial name="_Form" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

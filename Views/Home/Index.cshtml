@@ -1,0 +1,179 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    var slides = new[]
+    {
+        new { Image = "~/images/slide-classwise.svg", Alt = "Class-wise online quiz illustration", Title = "Class-wise quizzes", Text = "Separate papers for Classes 6 to 8, 9 to 10, 11 to 12 and other classes." },
+        new { Image = "~/images/slide-timed-exam.svg", Alt = "Timed online examination illustration", Title = "Timed competitions", Text = "Timers, autosave, question navigation and automatic submission." },
+        new { Image = "~/images/slide-results.svg", Alt = "Instant results and leaderboard illustration", Title = "Results and rankings", Text = "Instant marks, answer review and live leaderboards. Print any result." }
+    };
+}
+
+<div class="hero">
+    <div class="row align-items-center">
+        <div class="col-lg-7">
+            <span class="badge bg-light text-primary mb-3">Online Quiz &amp; Examination Competition</span>
+            <h1 class="display-5 fw-bold">Test knowledge. Track progress. Top the leaderboard.</h1>
+            <p class="lead mb-0">
+                Quiz Master is a complete online examination platform for schools. Create class-wise exams,
+                conduct timed quizzes, evaluate answers automatically and publish competition rankings —
+                all from one place.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg">Register as Student</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">Sign in</a>
+            </div>
+        </div>
+        <div class="col-lg-5 text-center d-none d-lg-block">
+            <i class="bi bi-mortarboard-fill" style="font-size: 11rem; opacity: .85;"></i>
+        </div>
+    </div>
+</div>
+@* 
+<div id="quizSlider" class="carousel slide carousel-fade home-carousel mt-4" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-indicators">
+        @for (var i = 0; i < slides.Length; i++)
+        {
+            <button type="button" data-bs-target="#quizSlider" data-bs-slide-to="@i"
+                    class="@(i == 0 ? "active" : "")"
+                    aria-current="@(i == 0 ? "true" : "false")"
+                    aria-label="Slide @(i + 1)"></button>
+        }
+    </div>
+    <div class="carousel-inner">
+        @for (var i = 0; i < slides.Length; i++)
+        {
+            var slide = slides[i];
+            <div class="carousel-item @(i == 0 ? "active" : "")">
+                <img src="@slide.Image" class="d-block w-100" alt="@slide.Alt" />
+                <div class="carousel-caption d-none d-md-block">
+                    <h5 class="fw-bold">@slide.Title</h5>
+                    <p class="mb-0">@slide.Text</p>
+                </div>
+            </div>
+        }
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#quizSlider" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#quizSlider" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+    </button>
+</div>
+ *@
+<div class="row g-4 mt-4">
+    <div class="col-md-4">
+        <div class="card h-100 p-4">
+            <i class="bi bi-clipboard2-check fs-2 text-primary"></i>
+            <h5 class="mt-3">Timed competitions</h5>
+            <p class="text-muted mb-0">Anytime or scheduled exams with timers, navigation, review marks and auto-submit.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-4">
+            <i class="bi bi-bar-chart-line fs-2 text-primary"></i>
+            <h5 class="mt-3">Instant results</h5>
+            <p class="text-muted mb-0">Automatic scoring, negative marking, pass/fail status and detailed answer review.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 p-4">
+            <i class="bi bi-trophy fs-2 text-primary"></i>
+            <h5 class="mt-3">Leaderboards</h5>
+            <p class="text-muted mb-0">Overall, class-wise and exam-wise rankings with time taken as the tie-breaker.</p>
+        </div>
+    </div>
+</div>
+
+<section class="mt-5" id="about">
+    <div class="row g-4 align-items-center">
+        <div class="col-lg-6">
+            <span class="badge badge-soft-primary mb-2">About the platform</span>
+            <h2 class="h3 fw-bold">Built for school-level online assessment</h2>
+            <p class="text-muted">
+                Quiz Master gives administrators full control over the question bank and examination papers.
+                Every question has exactly four options and one correct answer. Students see only the question
+                and options during an exam — correct answers are revealed after submission in the result review.
+            </p>
+            <p class="text-muted mb-0">
+                Results are stored permanently, so students can revisit their history at any time, compare
+                performance on the leaderboard and print a result for records.
+            </p>
+        </div>
+        <div class="col-lg-6">
+            <div class="card p-4 h-100">
+                <h6 class="fw-bold mb-3">What you can do</h6>
+                <ul class="list-unstyled mb-0">
+                    <li class="border-bottom py-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Create class groups, subjects and questions manually</li>
+                    <li class="border-bottom py-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Prepare All Subjects or subject-wise quizzes</li>
+                    <li class="border-bottom py-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Start a timed exam with autosaved answers</li>
+                    <li class="border-bottom py-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Review answers, marks and explanations after submission</li>
+                    <li class="py-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Track rankings and print result reports</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mt-5" id="how-it-works">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+            <span class="badge badge-soft-primary mb-2">How it works</span>
+            <h2 class="h3 fw-bold mb-1">From paper creation to podium</h2>
+            <p class="text-muted mb-0">Four simple steps for a complete competition workflow.</p>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4">
+                <div class="step-number">1</div>
+                <h6 class="fw-bold mt-3">Build the question bank</h6>
+                <p class="text-muted small mb-0">Admin adds questions with four options, one correct answer and an optional explanation.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4">
+                <div class="step-number">2</div>
+                <h6 class="fw-bold mt-3">Create the exam</h6>
+                <p class="text-muted small mb-0">Select the exact questions manually, set duration, marks, schedule and pass percentage.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4">
+                <div class="step-number">3</div>
+                <h6 class="fw-bold mt-3">Students attempt</h6>
+                <p class="text-muted small mb-0">Students choose their class, start the paper and answers save automatically as they go.</p>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 p-4">
+                <div class="step-number">4</div>
+                <h6 class="fw-bold mt-3">Results &amp; ranking</h6>
+                <p class="text-muted small mb-0">Scores calculate instantly, results can be printed and leaderboards update automatically.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mt-5" id="class-groups">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+            <span class="badge badge-soft-primary mb-2">Class groups</span>
+            <h2 class="h3 fw-bold mb-1">A paper for every learner</h2>
+            <p class="text-muted mb-0">Exams are filtered by class group so students only see relevant papers.</p>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-6 col-lg-3"><div class="card p-3 text-center audience-card"><i class="bi bi-1-circle fs-3 text-primary"></i><div class="fw-semibold mt-2">Class 6 to 8</div></div></div>
+        <div class="col-6 col-lg-3"><div class="card p-3 text-center audience-card"><i class="bi bi-2-circle fs-3 text-primary"></i><div class="fw-semibold mt-2">Class 9 to 10</div></div></div>
+        <div class="col-6 col-lg-3"><div class="card p-3 text-center audience-card"><i class="bi bi-3-circle fs-3 text-primary"></i><div class="fw-semibold mt-2">Class 11 to 12</div></div></div>
+        <div class="col-6 col-lg-3"><div class="card p-3 text-center audience-card"><i class="bi bi-miscellaneous fs-3 text-primary"></i><div class="fw-semibold mt-2">Other Classes</div></div></div>
+    </div>
+</section>
+
+<div class="cta-band mt-5 p-4 p-lg-5 text-center text-white rounded-4">
+    <h2 class="h3 fw-bold">Ready to run your next quiz competition?</h2>
+    <p class="mb-4">Create a student account, pick your class and start practising with live examinations.</p>
+    <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg">Get started</a>
+</div>

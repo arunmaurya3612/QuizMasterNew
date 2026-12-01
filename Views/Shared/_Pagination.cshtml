@@ -1,0 +1,39 @@
+@model IPagedList
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var queryParts = ViewContext.HttpContext.Request.Query
+        .Where(item => !string.Equals(item.Key, "page", StringComparison.OrdinalIgnoreCase))
+        .SelectMany(item => item.Value.Select(value =>
+            $"{Uri.EscapeDataString(item.Key)}={Uri.EscapeDataString(value ?? string.Empty)}"))
+        .ToList();
+
+    var prefix = $"/{controller}/{action}";
+    var queryPrefix = queryParts.Count == 0 ? "?" : "?" + string.Join("&", queryParts) + "&";
+
+    string UrlFor(int page) => $"{prefix}{queryPrefix}page={page}";
+}
+
+@if (Model.TotalCount > 0)
+{
+    <nav aria-label="Pagination" class="mt-3">
+        <ul class="pagination pagination-sm justify-content-center mb-0">
+            <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+                <a class="page-link" href="@UrlFor(Model.PageNumber - 1)">Previous</a>
+            </li>
+            @for (var page = 1; page <= Model.TotalPages; page++)
+            {
+                <li class="page-item @(page == Model.PageNumber ? "active" : "")">
+                    <a class="page-link" href="@UrlFor(page)">@(page)</a>
+                </li>
+            }
+            <li class="page-item @(Model.HasNext ? "" : "disabled")">
+                <a class="page-link" href="@UrlFor(Model.PageNumber + 1)">Next</a>
+            </li>
+        </ul>
+        <div class="text-center text-muted small mt-2">
+            Showing @Model.FirstItemIndex–@Model.LastItemIndex of @Model.TotalCount
+        </div>
+    </nav>
+}

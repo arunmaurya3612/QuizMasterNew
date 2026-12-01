@@ -1,0 +1,168 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var monthlyLabels = Model.MonthlyAttempts.Select(item => item.Label).ToList();
+    var monthlyValues = Model.MonthlyAttempts.Select(item => item.Value).ToList();
+    var subjectLabels = Model.SubjectPerformance.Select(item => item.Label).ToList();
+    var subjectValues = Model.SubjectPerformance.Select(item => item.Value).ToList();
+    var classLabels = Model.ClassPerformance.Select(item => item.Label).ToList();
+    var classValues = Model.ClassPerformance.Select(item => item.Value).ToList();
+    var studentLabels = Model.StudentPerformance.Select(item => item.Label).ToList();
+    var studentValues = Model.StudentPerformance.Select(item => item.Value).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 page-title mb-1">Admin Dashboard</h1>
+        <p class="text-muted mb-0">Overview of examinations, students and competition activity.</p>
+    </div>
+    <a asp-controller="Examination" asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>New Examination
+    </a>
+</div>
+
+<div class="row g-3">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div><div class="stat-value">@Model.TotalStudents</div><div class="stat-label">Total Students</div></div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-question-square"></i></div><div><div class="stat-value">@Model.TotalQuestions</div><div class="stat-label">Total Questions</div></div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-book"></i></div><div><div class="stat-value">@Model.TotalSubjects</div><div class="stat-label">Total Subjects</div></div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-clipboard2-check"></i></div><div><div class="stat-value">@Model.TotalExaminations</div><div class="stat-label">Examinations</div></div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-list-check"></i></div><div><div class="stat-value">@Model.TotalAttempts</div><div class="stat-label">Exam Attempts</div></div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card"><div class="stat-icon"><i class="bi bi-broadcast"></i></div><div><div class="stat-value">@Model.ActiveCompetitions</div><div class="stat-label">Active Competitions</div></div></div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <h6 class="mb-3">Monthly Examination Attempts</h6>
+            <canvas id="attemptsChart" height="110"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h6 class="mb-3">Top Performing Students</h6>
+            @if (Model.TopStudents.Count == 0)
+            {
+                <p class="text-muted small mb-0">No results yet.</p>
+            }
+            else
+            {
+                <ol class="list-unstyled mb-0">
+                    @foreach (var student in Model.TopStudents)
+                    {
+                        <li class="d-flex justify-content-between border-bottom py-2 small">
+                            <span><span class="badge badge-soft-primary me-2">#@student.RankNo</span>@student.StudentName</span>
+                            <strong>@student.ObtainedMarks</strong>
+                        </li>
+                    }
+                </ol>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h6 class="mb-3">Subject-wise Performance</h6>
+            <canvas id="subjectChart" height="150"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h6 class="mb-3">Class-wise Performance</h6>
+            <canvas id="classChart" height="150"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card p-3">
+            <h6 class="mb-3">Student Performance</h6>
+            <canvas id="studentChart" height="150"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Student Results</span>
+                <a asp-controller="Result" asp-action="AdminList" class="small">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Student</th><th>Exam</th><th>Marks</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @if (Model.RecentResults.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-muted text-center py-4">No results yet.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var result in Model.RecentResults)
+                            {
+                                <tr>
+                                    <td>@result.StudentName</td>
+                                    <td>@result.ExamName</td>
+                                    <td>@result.ObtainedMarks / @result.TotalMarks</td>
+                                    <td><span class="badge badge-soft-@(result.Status == ResultStatus.Pass ? "success" : "danger")">@result.Status</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        if (typeof Chart !== "undefined") {
+            const lineOptions = { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } };
+            const barOptions = { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, suggestedMax: 100 } } };
+
+            new Chart(document.getElementById("attemptsChart"), {
+                type: "line",
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(monthlyLabels)),
+                    datasets: [{ label: "Attempts", data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(monthlyValues)), borderColor: "#4f46e5", backgroundColor: "rgba(79,70,229,.15)", fill: true, tension: .35 }]
+                },
+                options: lineOptions
+            });
+
+            new Chart(document.getElementById("subjectChart"), {
+                type: "bar",
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(subjectLabels)),
+                    datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(subjectValues)), backgroundColor: "#6366f1" }]
+                },
+                options: barOptions
+            });
+
+            new Chart(document.getElementById("classChart"), {
+                type: "bar",
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(classLabels)),
+                    datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(classValues)), backgroundColor: "#0ea5e9" }]
+                },
+                options: barOptions
+            });
+
+            new Chart(document.getElementById("studentChart"), {
+                type: "bar",
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(studentLabels)),
+                    datasets: [{ data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(studentValues)), backgroundColor: "#10b981" }]
+                },
+                options: barOptions
+            });
+        }
+    </script>
+}

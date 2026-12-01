@@ -1,0 +1,16 @@
+@model VideoItemViewModel
+@{
+    ViewData["Title"] = "Edit Playlist Video";
+    ViewData["Action"] = "Edit";
+    ViewData["SubmitLabel"] = "Save Changes";
+}
+
+<h1 class="h3 page-title mb-4">Edit Playlist Video</h1>
+
+<div class="card p-4" style="max-width: 900px;">
+    <partial name="_Form" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

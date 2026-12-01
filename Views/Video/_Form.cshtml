@@ -1,0 +1,81 @@
+@model VideoItemViewModel
+@{
+    var groups = (List<ClassGroup>)ViewBag.ClassGroups;
+    var subjects = (List<Subject>)ViewBag.Subjects;
+}
+
+<form asp-action="@ViewData["Action"]" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="row g-3">
+        <div class="col-12">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" placeholder="e.g. Introduction to Fractions" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="YouTubeUrl" class="form-label"></label>
+            <input asp-for="YouTubeUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=VIDEO_ID" />
+            <div class="form-text">
+                Paste a YouTube watch, shorts, live, embed or youtu.be link. The video is embedded from YouTube; no video file is uploaded to this site.
+            </div>
+            <span asp-validation-for="YouTubeUrl" class="text-danger small"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Optional short description for students"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="ClassGroupId" class="form-label"></label>
+            <select asp-for="ClassGroupId" class="form-select">
+                <option value="">All classes</option>
+                @foreach (var group in groups)
+                {
+                    <option value="@group.Id" selected="@(Model.ClassGroupId == group.Id)">@group.Name</option>
+                }
+            </select>
+            <span asp-validation-for="ClassGroupId" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="SubjectId" class="form-label"></label>
+            <select asp-for="SubjectId" class="form-select">
+                <option value="">All subjects</option>
+                @foreach (var subject in subjects)
+                {
+                    <option value="@subject.Id"
+                            data-class-group-id="@subject.ClassGroupId"
+                            selected="@(Model.SubjectId == subject.Id)">
+                        @subject.Name (@subject.ClassGroup?.Name)
+                    </option>
+                }
+            </select>
+            <div class="form-text">Choosing a class group filters the subject list automatically.</div>
+            <span asp-validation-for="SubjectId" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="DisplayOrder" class="form-label"></label>
+            <input asp-for="DisplayOrder" class="form-control" type="number" min="1" />
+            <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+        </div>
+
+        <div class="col-md-8 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+                <div class="form-text">Inactive videos are hidden from the student playlist.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">@ViewData["SubmitLabel"]</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>

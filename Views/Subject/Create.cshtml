@@ -1,0 +1,46 @@
+@model SubjectViewModel
+@{
+    ViewData["Title"] = "New Subject";
+    var groups = (List<ClassGroup>)ViewBag.ClassGroups;
+}
+
+<h1 class="h3 page-title mb-4">New Subject</h1>
+
+<div class="card p-4" style="max-width: 700px;">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" />
+                <span asp-validation-for="Code" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ClassGroupId" class="form-label"></label>
+                <select asp-for="ClassGroupId" class="form-select" asp-items="@(new SelectList(groups, "Id", "Name"))">
+                    <option value="">Select class group</option>
+                </select>
+                <span asp-validation-for="ClassGroupId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check mb-2">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
